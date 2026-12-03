@@ -156,6 +156,7 @@ const runBackendCopilotAnalysis = async (
   type: 'url' | 'email',
   contextLines: string[] = [],
 ): Promise<ScanResult | null> => {
+  let timeout: ReturnType<typeof setTimeout> | null = null;
   try {
     const config = await getResolvedPhishingApiConfig();
     const baseUrl = config.url.trim().replace(/\/+$/, '');
@@ -163,6 +164,8 @@ const runBackendCopilotAnalysis = async (
       return null;
     }
 
+    const controller = new AbortController();
+    timeout = setTimeout(() => controller.abort(), 10_000);
     const response = await fetch(`${baseUrl}/copilot/explain`, {
       method: 'POST',
       headers: {
@@ -173,6 +176,7 @@ const runBackendCopilotAnalysis = async (
         input_type: type,
         summary: contextLines.length > 0 ? contextLines.join(' | ') : undefined,
       }),
+      signal: controller.signal,
     });
 
     if (!response.ok) {
@@ -222,6 +226,10 @@ const runBackendCopilotAnalysis = async (
     };
   } catch {
     return null;
+  } finally {
+    if (timeout !== null) {
+      clearTimeout(timeout);
+    }
   }
 };
 

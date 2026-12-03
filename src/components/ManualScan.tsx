@@ -63,7 +63,9 @@ export const ManualScan = () => {
       return;
     }
     setIsScanning(true);
+    setResult(null);
     setGeneratedEmail(null);
+    setLearningMessage(null);
     try {
       const trimmedInput = input.trim();
       const analysis = await analyzeContent(trimmedInput, type);
